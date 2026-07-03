@@ -1,0 +1,57 @@
+---
+# =============================================================================
+# Global Variables - Applied to all hosts
+# =============================================================================
+
+# Setup User (disabled after IdM enrollment)
+# Created during Rocky Linux installation
+bootstrap_user: setup
+
+# Service Account for Ansible (created in IdM)
+ansible_service_account: svc-ansible
+
+# =============================================================================
+# Security Configuration
+# =============================================================================
+
+# SELinux - ALWAYS enforcing
+selinux_state: enforcing
+selinux_policy: targeted
+
+# SSH Hardening
+ssh_permit_root_login: "no"
+ssh_password_authentication: "no"
+ssh_pubkey_authentication: "yes"
+ssh_x11_forwarding: "no"
+ssh_max_auth_tries: 3
+
+# Firewall
+firewall_enabled: true
+
+# =============================================================================
+# Package Management
+# =============================================================================
+
+# Common packages for all hosts
+common_packages:
+  - vim-enhanced
+  - tmux
+  - curl
+  - wget
+  - bind-utils
+  - net-tools
+  - lsof
+  - tcpdump
+  - policycoreutils-python-utils
+  - setroubleshoot-server
+  - audit
+  - aide
+  - chrony
+
+# =============================================================================
+# Monitoring Configuration
+# =============================================================================
+
+# Loki/Prometheus endpoints (use variables from network.yml)
+loki_endpoint: "http://{{ monitoring_server_ip }}:3100/loki/api/v1/push"
+prometheus_endpoint: "http://{{ monitoring_server_ip }}:9090"

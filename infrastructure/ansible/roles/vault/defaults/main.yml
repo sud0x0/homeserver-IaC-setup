@@ -1,0 +1,55 @@
+---
+# =============================================================================
+# HashiCorp Vault Role Defaults
+# =============================================================================
+
+# Vault Version - REQUIRED: Set in inventory/group_vars/all/versions.yml
+# vault_version: "x.x.x"
+vault_download_url: "https://releases.hashicorp.com/vault/{{ vault_version }}/vault_{{ vault_version }}_linux_amd64.zip"
+
+# Vault User/Group
+vault_user: vault
+vault_group: vault
+
+# Directories
+vault_config_dir: /etc/vault.d
+vault_data_dir: /opt/vault/data
+vault_log_dir: /var/log/vault
+vault_tls_dir: /etc/vault.d/tls
+
+# Network Configuration
+vault_hostname: "vault.{{ domain }}"
+vault_api_addr: "https://{{ vault_hostname }}:8200"
+vault_cluster_addr: "https://{{ vault_hostname }}:8201"
+vault_listen_address: "0.0.0.0:8200"
+vault_cluster_address: "0.0.0.0:8201"
+
+# Storage Backend
+vault_storage_backend: file
+
+# TLS Configuration
+vault_tls_disable: false
+vault_tls_cert_file: "{{ vault_tls_dir }}/vault.crt"
+vault_tls_key_file: "{{ vault_tls_dir }}/vault.key"
+
+# UI
+vault_ui_enabled: true
+
+# SELinux
+vault_selinux_ports:
+  - port: 8200
+    proto: tcp
+    setype: http_port_t
+  - port: 8201
+    proto: tcp
+    setype: http_port_t
+
+# Firewall
+vault_firewall_ports:
+  - 8200/tcp
+  - 8201/tcp
+
+# Packages
+vault_packages:
+  - unzip
+  - jq

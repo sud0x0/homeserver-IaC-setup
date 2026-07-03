@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+# Prometheus Web Configuration - Basic Auth
+
+basic_auth_users:
+  {{ monitoring_basic_auth_user }}: "{{ monitoring_basic_auth_password_hash }}"

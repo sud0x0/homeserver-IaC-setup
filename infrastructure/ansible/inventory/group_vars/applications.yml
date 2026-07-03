@@ -1,0 +1,55 @@
+---
+# =============================================================================
+# Applications Group Variables
+# =============================================================================
+
+# These hosts run application workloads
+infrastructure_tier: application
+
+# =============================================================================
+# PostgreSQL Configuration (db_servers group)
+# =============================================================================
+# This is for your own applications - NOT used by AWX/Foreman/Grafana
+# Those services use their own local PostgreSQL instances.
+
+postgresql_version: 17
+postgresql_data_dir: /var/lib/pgsql/{{ postgresql_version }}/data
+postgresql_port: 5432
+
+# Listen addresses (restrict to internal network)
+postgresql_listen_addresses: "*"
+postgresql_max_connections: 200
+
+# Authentication
+postgresql_hba_entries:
+  - type: local
+    database: all
+    user: postgres
+    method: peer
+  - type: local
+    database: all
+    user: all
+    method: peer
+  - type: host
+    database: all
+    user: all
+    address: "127.0.0.1/32"
+    method: scram-sha-256
+  - type: host
+    database: all
+    user: all
+    address: "{{ network_cidr }}"
+    method: scram-sha-256
+
+# Databases to create (add your own here)
+postgresql_databases: []
+
+# Users to create (add your own here)
+postgresql_users: []
+
+# Performance tuning (for 4GB RAM)
+postgresql_shared_buffers: 1GB
+postgresql_effective_cache_size: 3GB
+postgresql_work_mem: 64MB
+postgresql_maintenance_work_mem: 256MB
+postgresql_wal_buffers: 64MB

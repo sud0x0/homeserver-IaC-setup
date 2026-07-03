@@ -1,0 +1,46 @@
+---
+# =============================================================================
+# IdM Client Enrollment
+# =============================================================================
+
+- name: Wait for IdM server to be reachable
+  ansible.builtin.wait_for:
+    host: "{{ idm_client_server }}"
+    port: 443
+    state: started
+    timeout: 300
+  when: not idm_client_enrolled.stat.exists
+
+- name: Run ipa-client-install
+  ansible.builtin.command:
+    cmd: >
+      ipa-client-install
+      --unattended
+      --server={{ idm_client_server }}
+      --domain={{ idm_client_domain }}
+      --realm={{ idm_client_realm }}
+      --principal={{ idm_client_principal }}
+      --password={{ idm_client_password }}
+      {% if idm_client_mkhomedir %}
+      --mkhomedir
+      {% endif %}
+      {% if idm_client_ntp %}
+      --ntp-server={{ idm_client_server }}
+      {% endif %}
+      {% if idm_client_ssh_trust_dns %}
+      --ssh-trust-dns
+      {% endif %}
+      {% if idm_client_enable_dns_updates %}
+      --enable-dns-updates
+      {% endif %}
+      --no-nisdomain
+      --force-join
+    creates: /etc/ipa/default.conf
+  when: not idm_client_enrolled.stat.exists
+  register: idm_client_install
+  no_log: true
+
+- name: Display enrollment result
+  ansible.builtin.debug:
+    msg: "Host enrolled to IdM successfully"
+  when: idm_client_install.changed | default(false)

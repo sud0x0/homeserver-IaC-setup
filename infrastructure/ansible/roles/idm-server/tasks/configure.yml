@@ -1,0 +1,118 @@
+---
+# =============================================================================
+# IdM Server Post-Installation Configuration
+# =============================================================================
+
+- name: Obtain Kerberos ticket
+  ansible.builtin.shell: |
+    echo "{{ idm_admin_password }}" | kinit admin
+  changed_when: false
+  no_log: true
+
+# =============================================================================
+# DNS Records for Infrastructure Hosts
+# =============================================================================
+
+- name: Create DNS A records for infrastructure hosts
+  ansible.builtin.shell:
+    cmd: |
+      echo "{{ idm_admin_password }}" | kinit admin
+      # Check if record exists, if not create it
+      ipa dnsrecord-show {{ domain }}. {{ item.hostname }} 2>/dev/null || \
+      ipa dnsrecord-add {{ domain }}. {{ item.hostname }} --a-rec={{ item.ip }}
+  loop: "{{ idm_infrastructure_dns_records }}"
+  when: item.ip | length > 0
+  changed_when: false
+  no_log: true
+
+# =============================================================================
+# IdM Groups and Accounts
+# =============================================================================
+
+- name: Create admins group if not exists
+  community.general.ipa_group:
+    name: admins
+    state: present
+    ipa_host: "{{ idm_server_hostname }}"
+    ipa_user: admin
+    ipa_pass: "{{ idm_admin_password }}"
+  no_log: true
+
+- name: Create sysadmins group
+  community.general.ipa_group:
+    name: sysadmins
+    description: "System Administrators"
+    state: present
+    ipa_host: "{{ idm_server_hostname }}"
+    ipa_user: admin
+    ipa_pass: "{{ idm_admin_password }}"
+  no_log: true
+
+- name: Create enrollment account (for client enrollment without admin password)
+  community.general.ipa_user:
+    name: "{{ idm_enroller_account }}"
+    givenname: Host
+    sn: Enroller
+    state: present
+    ipa_host: "{{ idm_server_hostname }}"
+    ipa_user: admin
+    ipa_pass: "{{ idm_admin_password }}"
+  no_log: true
+
+- name: Set enroller password and disable expiry
+  ansible.builtin.shell: |
+    echo "{{ idm_admin_password }}" | kinit admin
+    # Set password
+    ipa user-mod {{ idm_enroller_account }} --password <<< "{{ idm_enroller_password }}"
+    # Disable password expiration (set to year 2099)
+    ipa user-mod {{ idm_enroller_account }} --setattr krbPasswordExpiration=20991231235959Z
+  changed_when: false
+  no_log: true
+
+- name: Create Host Enrollment role
+  ansible.builtin.shell:
+    cmd: |
+      echo "{{ idm_admin_password }}" | kinit admin
+      ipa role-show 'Host Enrollment' 2>/dev/null || ipa role-add 'Host Enrollment' --desc='Role for enrolling hosts to IdM'
+  changed_when: false
+  no_log: true
+
+- name: Add Host Enrollment privileges to role
+  ansible.builtin.shell:
+    cmd: |
+      echo "{{ idm_admin_password }}" | kinit admin
+      ipa role-add-privilege 'Host Enrollment' --privileges='Host Enrollment' 2>/dev/null || true
+      ipa role-add-privilege 'Host Enrollment' --privileges='Host Administrators' 2>/dev/null || true
+      ipa role-add-privilege 'Host Enrollment' --privileges='DNS Administrators' 2>/dev/null || true
+  changed_when: false
+  no_log: true
+
+- name: Add enroller user to Host Enrollment role
+  ansible.builtin.shell:
+    cmd: |
+      echo "{{ idm_admin_password }}" | kinit admin
+      ipa role-add-member 'Host Enrollment' --users={{ idm_enroller_account }} || echo "User already a member"
+  changed_when: false
+  no_log: true
+
+- name: Create sudo rule for admins
+  ansible.builtin.shell: |
+    echo "{{ idm_admin_password }}" | kinit admin
+    ipa sudorule-show admins-all || ipa sudorule-add admins-all --hostcat=all --cmdcat=all
+    ipa sudorule-add-user admins-all --groups=admins || true
+  changed_when: false
+  no_log: true
+  when: idm_create_sudo_rules
+
+- name: Create HBAC rule for admins
+  ansible.builtin.shell: |
+    echo "{{ idm_admin_password }}" | kinit admin
+    ipa hbacrule-show allow_admins || ipa hbacrule-add allow_admins --hostcat=all --servicecat=all
+    ipa hbacrule-add-user allow_admins --groups=admins || true
+  changed_when: false
+  no_log: true
+  when: idm_create_hbac_rules
+
+- name: Destroy Kerberos ticket
+  ansible.builtin.command: kdestroy
+  changed_when: false

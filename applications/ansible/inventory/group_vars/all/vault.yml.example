@@ -1,0 +1,15 @@
+---
+# =============================================================================
+# Secrets for Application VMs
+# =============================================================================
+# Copy this file to vault.yml and encrypt with:
+#   ansible-vault encrypt inventory/group_vars/all/vault.yml
+#
+# Then add your secrets below.
+
+# IdM enroller credentials (for client enrollment - not admin!)
+# This account is created automatically by infrastructure IdM setup
+vault_idm_enroller_password: "your-enroller-password"
+
+# Default passwords for services (override per-host as needed)
+# app_db_password: "your-app-db-password"

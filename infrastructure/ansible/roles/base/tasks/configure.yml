@@ -1,0 +1,135 @@
+---
+# =============================================================================
+# Security Hardening Configuration
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# SSH Hardening
+# -----------------------------------------------------------------------------
+
+- name: Configure SSH server
+  ansible.builtin.template:
+    src: sshd_config.j2
+    dest: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: restart sshd
+
+# -----------------------------------------------------------------------------
+# Sysctl Security Settings
+# -----------------------------------------------------------------------------
+
+- name: Apply sysctl security settings
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_set: true
+    state: present
+    reload: true
+    sysctl_file: /etc/sysctl.d/99-security.conf
+  loop: "{{ base_sysctl_settings | dict2items }}"
+
+# -----------------------------------------------------------------------------
+# Firewall Configuration
+# -----------------------------------------------------------------------------
+
+- name: Ensure firewalld is installed
+  ansible.builtin.dnf:
+    name: firewalld
+    state: present
+
+- name: Start and enable firewalld
+  ansible.builtin.systemd:
+    name: firewalld
+    state: started
+    enabled: true
+  when: base_firewall_enabled
+
+- name: Set default firewall zone
+  ansible.builtin.command:
+    cmd: firewall-cmd --set-default-zone={{ base_firewall_default_zone }}
+  changed_when: false
+  when: base_firewall_enabled
+
+- name: Allow SSH through firewall
+  ansible.posix.firewalld:
+    service: ssh
+    permanent: true
+    state: enabled
+    zone: "{{ base_firewall_default_zone }}"
+  when: base_firewall_enabled
+  notify: reload firewalld
+
+# -----------------------------------------------------------------------------
+# Fail2ban Configuration
+# -----------------------------------------------------------------------------
+
+- name: Configure fail2ban jail.local
+  ansible.builtin.template:
+    src: jail.local.j2
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart fail2ban
+  when: base_fail2ban_enabled
+
+# -----------------------------------------------------------------------------
+# Chrony/NTP Configuration
+# -----------------------------------------------------------------------------
+
+- name: Configure chrony
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: /etc/chrony.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart chronyd
+
+# -----------------------------------------------------------------------------
+# AIDE Configuration
+# -----------------------------------------------------------------------------
+
+- name: Initialize AIDE database
+  ansible.builtin.command:
+    cmd: aide --init
+    creates: /var/lib/aide/aide.db.new.gz
+  when: base_aide_enabled
+
+- name: Move AIDE database to active location
+  ansible.builtin.command:
+    cmd: mv /var/lib/aide/aide.db.new.gz /var/lib/aide/aide.db.gz
+    creates: /var/lib/aide/aide.db.gz
+  when: base_aide_enabled
+
+- name: Create AIDE check cron job
+  ansible.builtin.cron:
+    name: "AIDE integrity check"
+    minute: "{{ base_aide_cron_minute }}"
+    hour: "{{ base_aide_cron_hour }}"
+    job: "/usr/sbin/aide --check | /usr/bin/logger -t aide"
+  when: base_aide_enabled
+
+# -----------------------------------------------------------------------------
+# Audit Configuration
+# -----------------------------------------------------------------------------
+
+- name: Ensure audit rules directory exists
+  ansible.builtin.file:
+    path: /etc/audit/rules.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Ensure audit rules are configured
+  ansible.builtin.template:
+    src: audit.rules.j2
+    dest: /etc/audit/rules.d/hardening.rules
+    owner: root
+    group: root
+    mode: "0640"
+  notify: restart auditd

@@ -1,0 +1,42 @@
+---
+# =============================================================================
+# HashiCorp Vault Service Management
+# =============================================================================
+
+- name: Create Vault systemd service
+  ansible.builtin.template:
+    src: vault.service.j2
+    dest: /etc/systemd/system/vault.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - reload systemd
+    - restart vault
+
+- name: Enable and start Vault service
+  ansible.builtin.systemd:
+    name: vault
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Wait for Vault to be ready
+  ansible.builtin.uri:
+    url: "{{ vault_api_addr }}/v1/sys/health"
+    validate_certs: false
+    status_code:
+      - 200
+      - 429
+      - 472
+      - 473
+      - 501
+      - 503
+  register: vault_ready
+  retries: 10
+  delay: 5
+  until: vault_ready.status in [200, 429, 472, 473, 501, 503]
+
+- name: Display Vault status
+  ansible.builtin.debug:
+    msg: "Vault is running. Status code: {{ vault_ready.status }}. Note: Vault needs to be initialized and unsealed manually."

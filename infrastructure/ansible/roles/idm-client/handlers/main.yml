@@ -1,0 +1,19 @@
+---
+# =============================================================================
+# IdM Client Handlers
+# =============================================================================
+
+- name: restart sssd
+  ansible.builtin.systemd:
+    name: sssd
+    state: restarted
+
+- name: restart chronyd
+  ansible.builtin.systemd:
+    name: chronyd
+    state: restarted
+
+- name: restart oddjobd
+  ansible.builtin.systemd:
+    name: oddjobd
+    state: restarted

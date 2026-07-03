@@ -1,0 +1,11 @@
+---
+# =============================================================================
+# IdM Server SELinux Configuration
+# =============================================================================
+
+- name: Set SELinux booleans for IdM
+  ansible.posix.seboolean:
+    name: "{{ item }}"
+    state: true
+    persistent: true
+  loop: "{{ idm_selinux_booleans }}"

@@ -1,0 +1,12 @@
+---
+# =============================================================================
+# Grafana Alloy Firewall Configuration
+# =============================================================================
+
+- name: Allow Alloy ports through firewall
+  ansible.posix.firewalld:
+    port: "{{ item }}"
+    permanent: true
+    state: enabled
+    immediate: true
+  loop: "{{ alloy_firewall_ports }}"

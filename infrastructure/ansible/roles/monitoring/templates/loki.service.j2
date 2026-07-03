@@ -1,0 +1,18 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Loki Log Aggregation System
+Documentation=https://grafana.com/docs/loki/latest/
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User={{ loki_user }}
+Group={{ loki_user }}
+Type=simple
+ExecStart=/usr/local/bin/loki -config.file=/etc/loki/loki.yml
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

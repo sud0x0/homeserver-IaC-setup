@@ -1,0 +1,29 @@
+---
+# =============================================================================
+# Monitoring SELinux Configuration
+# =============================================================================
+
+- name: Allow monitoring ports in SELinux
+  community.general.seport:
+    ports: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    setype: "{{ item.setype }}"
+    state: present
+  loop: "{{ monitoring_selinux_ports }}"
+
+- name: Set SELinux context for monitoring data directories
+  community.general.sefcontext:
+    target: "{{ item }}(/.*)?"
+    setype: var_lib_t
+    state: present
+  loop:
+    - "{{ prometheus_data_dir }}"
+    - "{{ loki_data_dir }}"
+    - "{{ grafana_data_dir }}"
+
+- name: Apply SELinux contexts
+  ansible.builtin.command:
+    cmd: restorecon -Rv {{ item }}
+  loop:
+    - "{{ monitoring_data_dir }}"
+  changed_when: false

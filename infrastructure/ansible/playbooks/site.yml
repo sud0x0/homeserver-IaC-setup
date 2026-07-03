@@ -1,0 +1,29 @@
+---
+# =============================================================================
+# Site Playbook - Master Orchestration
+# =============================================================================
+# Runs all playbooks in the correct order.
+#
+# Run with: ansible-playbook playbooks/site.yml --ask-vault-pass
+# =============================================================================
+
+- name: Apply base configuration
+  ansible.builtin.import_playbook: 00-base.yml
+
+- name: Install IdM server
+  ansible.builtin.import_playbook: 01-idm.yml
+
+- name: Enrol hosts to IdM
+  ansible.builtin.import_playbook: 02-enrol.yml
+
+- name: Install Vault
+  ansible.builtin.import_playbook: 03-vault.yml
+
+- name: Install Monitoring stack
+  ansible.builtin.import_playbook: 04-monitoring.yml
+
+- name: Install PostgreSQL
+  ansible.builtin.import_playbook: 05-postgresql.yml
+
+- name: Finalise and disable setup user
+  ansible.builtin.import_playbook: 06-finalise.yml

@@ -1,0 +1,37 @@
+---
+# =============================================================================
+# Alloy Agent Playbook for Application VMs
+# =============================================================================
+# Installs Grafana Alloy for metrics and log collection.
+# Requires infrastructure monitoring server to be running.
+#
+# Run with: ansible-playbook playbooks/02-alloy.yml --ask-vault-pass
+# =============================================================================
+
+- name: Install Alloy monitoring agent on application hosts
+  hosts: applications
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Verify monitoring server is reachable
+      ansible.builtin.wait_for:
+        host: "{{ monitoring_server }}"
+        port: 3100  # Loki
+        state: started
+        timeout: 60
+
+    - name: Display installation target
+      ansible.builtin.debug:
+        msg: "Installing Alloy on {{ inventory_hostname }}"
+
+  roles:
+    - role: alloy
+      tags:
+        - alloy
+        - monitoring
+
+  post_tasks:
+    - name: Display completion message
+      ansible.builtin.debug:
+        msg: "Alloy installed on {{ inventory_hostname }}"

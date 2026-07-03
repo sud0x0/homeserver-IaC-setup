@@ -1,0 +1,12 @@
+---
+# =============================================================================
+# HashiCorp Vault Firewall Configuration
+# =============================================================================
+
+- name: Allow Vault ports through firewall
+  ansible.posix.firewalld:
+    port: "{{ item }}"
+    permanent: true
+    state: enabled
+    immediate: true
+  loop: "{{ vault_firewall_ports }}"

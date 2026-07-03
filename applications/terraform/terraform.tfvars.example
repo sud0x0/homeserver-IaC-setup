@@ -1,0 +1,50 @@
+# =============================================================================
+# Proxmox Connection
+# =============================================================================
+# Copy this file to terraform.tfvars and fill in your values
+
+proxmox_endpoint  = "https://proxmox.home.local:8006"
+proxmox_api_token = "terraform@pve!terraform=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+proxmox_insecure  = true
+
+# =============================================================================
+# Infrastructure
+# =============================================================================
+
+target_node    = "pve"
+clone_template = "rocky10-template"
+disk_storage   = "local-lvm"
+network_bridge = "vmbr0"
+
+# =============================================================================
+# Network
+# =============================================================================
+
+network_gateway    = "10.10.10.1"
+network_nameserver = "10.10.10.11"  # IdM server for DNS
+network_domain     = "home.local"
+
+# =============================================================================
+# Setup User
+# =============================================================================
+
+bootstrap_user           = "setup"
+bootstrap_ssh_public_key = "ssh-ed25519 AAAA... your-key-comment"
+
+# =============================================================================
+# Application VMs
+# =============================================================================
+# Add your application VMs here. VMIDs 131+ recommended for apps.
+
+vms = {
+  # Example application VM:
+  # myapp = {
+  #   vmid        = 131
+  #   ip_address  = "10.10.10.31/24"
+  #   memory      = 2048
+  #   disk_size   = 40
+  #   cpu_cores   = 2
+  #   description = "My Application Server"
+  #   tags        = ["web", "production"]
+  # }
+}

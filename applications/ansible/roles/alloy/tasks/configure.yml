@@ -1,0 +1,22 @@
+---
+# =============================================================================
+# Grafana Alloy Configuration
+# =============================================================================
+
+- name: Configure Alloy environment (listen on all interfaces)
+  ansible.builtin.template:
+    src: alloy.sysconfig.j2
+    dest: /etc/sysconfig/alloy
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart alloy
+
+- name: Create Alloy configuration
+  ansible.builtin.template:
+    src: config.alloy.j2
+    dest: "{{ alloy_config_dir }}/config.alloy"
+    owner: "{{ alloy_user }}"
+    group: "{{ alloy_group }}"
+    mode: "0644"
+  notify: restart alloy

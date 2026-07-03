@@ -1,0 +1,16 @@
+---
+# =============================================================================
+# IdM Client DNS Record Creation
+# =============================================================================
+# Creates a DNS A record for the application host in IdM DNS
+
+- name: Create DNS A record for this host (skip if exists)
+  ansible.builtin.shell:
+    cmd: |
+      echo "{{ idm_client_password }}" | kinit {{ idm_client_principal }}
+      # Check if record exists, if not create it
+      ipa dnsrecord-show {{ idm_client_domain }}. {{ inventory_hostname.split('.')[0] }} 2>/dev/null || \
+      ipa dnsrecord-add {{ idm_client_domain }}. {{ inventory_hostname.split('.')[0] }} --a-rec={{ ansible_host }}
+      kdestroy
+  changed_when: false
+  no_log: true

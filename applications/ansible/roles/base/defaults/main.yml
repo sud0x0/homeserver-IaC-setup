@@ -1,0 +1,106 @@
+---
+# =============================================================================
+# Base Role Defaults
+# =============================================================================
+# Base configuration for Rocky Linux 10 servers.
+# Applies security hardening and common configuration.
+
+# SELinux Configuration
+base_selinux_state: enforcing
+base_selinux_policy: targeted
+
+# SSH Hardening
+base_ssh_port: 22
+base_ssh_permit_root_login: "no"
+base_ssh_password_authentication: "no"
+base_ssh_pubkey_authentication: "yes"
+base_ssh_x11_forwarding: "no"
+base_ssh_max_auth_tries: 3
+base_ssh_client_alive_interval: 300
+base_ssh_client_alive_count_max: 2
+
+# Firewall
+base_firewall_enabled: true
+base_firewall_default_zone: public
+base_firewall_services:
+  - ssh
+  - cockpit
+
+# Cockpit (web-based management)
+base_cockpit_enabled: true
+
+# Fail2ban (requires EPEL - disabled by default)
+# Enable only if you add EPEL repository
+base_fail2ban_enabled: false
+base_fail2ban_bantime: 3600
+base_fail2ban_findtime: 600
+base_fail2ban_maxretry: 5
+
+# AIDE
+base_aide_enabled: true
+base_aide_cron_hour: 5
+base_aide_cron_minute: 0
+
+# Chrony/NTP
+base_chrony_servers:
+  - pool.ntp.org
+
+# Common Packages
+base_packages:
+  - vim-enhanced
+  - tmux
+  - curl
+  - wget
+  - bind-utils
+  - net-tools
+  - lsof
+  - tcpdump
+  - tree
+  - jq
+  - unzip
+  - tar
+  - bash-completion
+  - policycoreutils-python-utils
+  - setroubleshoot-server
+  - audit
+  - aide
+  - chrony
+  - firewalld
+  - cockpit
+
+# Packages to remove
+base_packages_remove:
+  - telnet
+  - rsh
+  - rsh-server
+  - ypbind
+  - ypserv
+  - tftp
+  - tftp-server
+
+# Sysctl Security Settings
+base_sysctl_settings:
+  # Network security
+  net.ipv4.ip_forward: 0
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.conf.default.send_redirects: 0
+  net.ipv4.conf.all.accept_source_route: 0
+  net.ipv4.conf.default.accept_source_route: 0
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv4.conf.default.accept_redirects: 0
+  net.ipv4.conf.all.secure_redirects: 0
+  net.ipv4.conf.default.secure_redirects: 0
+  net.ipv4.conf.all.log_martians: 1
+  net.ipv4.conf.default.log_martians: 1
+  net.ipv4.icmp_echo_ignore_broadcasts: 1
+  net.ipv4.icmp_ignore_bogus_error_responses: 1
+  net.ipv4.conf.all.rp_filter: 1
+  net.ipv4.conf.default.rp_filter: 1
+  net.ipv4.tcp_syncookies: 1
+  # IPv6
+  net.ipv6.conf.all.accept_ra: 0
+  net.ipv6.conf.default.accept_ra: 0
+  net.ipv6.conf.all.accept_redirects: 0
+  net.ipv6.conf.default.accept_redirects: 0
+  # Kernel
+  kernel.randomize_va_space: 2

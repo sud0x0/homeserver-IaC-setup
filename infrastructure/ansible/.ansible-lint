@@ -1,0 +1,25 @@
+# Ansible-lint configuration
+---
+# Exclude paths
+exclude_paths:
+  - .cache/
+
+# Skip rules that are too strict for this project
+skip_list:
+  - var-naming[no-role-prefix]  # Would require massive refactor
+  - name[casing]                 # Handler names are intentionally lowercase
+  - yaml[truthy]                 # Allow yes/no in addition to true/false
+  - jinja[spacing]               # Allow compact jinja
+  - ignore-errors                # Used intentionally for optional services
+  - no-handler                   # Debug display tasks are not handlers
+  - risky-shell-pipe             # kinit piping is intentional
+
+# Warn only (don't fail) for these
+warn_list:
+  - risky-file-permissions
+  - no-changed-when
+  - command-instead-of-module
+  - fqcn[action-core]            # Allow short module names
+
+# Enable offline mode (don't download galaxy roles)
+offline: true

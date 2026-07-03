@@ -1,0 +1,55 @@
+---
+# =============================================================================
+# IdM Server Installation
+# =============================================================================
+
+- name: Install IdM server packages
+  ansible.builtin.dnf:
+    name: "{{ idm_packages }}"
+    state: present
+
+- name: Run ipa-server-install
+  ansible.builtin.command:
+    cmd: >
+      ipa-server-install
+      --unattended
+      --realm={{ idm_realm }}
+      --domain={{ idm_domain }}
+      --hostname={{ idm_server_hostname }}
+      --ip-address={{ idm_server_ip }}
+      --admin-password={{ idm_admin_password }}
+      --ds-password={{ idm_dm_password }}
+      {% if idm_setup_dns %}
+      --setup-dns
+      {% for forwarder in idm_dns_forwarders %}
+      --forwarder={{ forwarder }}
+      {% endfor %}
+      {% if idm_no_dnssec_validation %}
+      --no-dnssec-validation
+      {% endif %}
+      {% if idm_allow_zone_overlap %}
+      --allow-zone-overlap
+      {% endif %}
+      --reverse-zone={{ idm_reverse_zone }}
+      {% endif %}
+      {% if idm_ntp %}
+      --ntp-server={{ idm_ntp_server }}
+      {% endif %}
+      --no-host-dns
+      --mkhomedir
+    creates: /etc/ipa/default.conf
+  when: not idm_installed.stat.exists
+  register: idm_install_result
+  no_log: false  # Show output for debugging; passwords are passed via command line
+
+- name: Display IdM installation log location on failure
+  ansible.builtin.debug:
+    msg: "IdM installation failed. Check /var/log/ipaserver-install.log for details."
+  when:
+    - idm_install_result is defined
+    - idm_install_result.failed | default(false)
+
+- name: Display IdM installation result
+  ansible.builtin.debug:
+    msg: "IdM server installation completed successfully"
+  when: idm_install_result.changed | default(false)

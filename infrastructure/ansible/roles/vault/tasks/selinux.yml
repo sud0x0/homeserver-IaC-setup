@@ -1,0 +1,29 @@
+---
+# =============================================================================
+# HashiCorp Vault SELinux Configuration
+# =============================================================================
+
+- name: Allow Vault ports in SELinux
+  community.general.seport:
+    ports: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    setype: "{{ item.setype }}"
+    state: present
+  loop: "{{ vault_selinux_ports }}"
+
+- name: Set SELinux context for Vault directories
+  community.general.sefcontext:
+    target: "{{ item }}(/.*)?"
+    setype: var_lib_t
+    state: present
+  loop:
+    - "{{ vault_data_dir }}"
+    - "{{ vault_config_dir }}"
+
+- name: Apply SELinux contexts
+  ansible.builtin.command:
+    cmd: restorecon -Rv {{ item }}
+  loop:
+    - "{{ vault_data_dir }}"
+    - "{{ vault_config_dir }}"
+  changed_when: false

@@ -1,0 +1,54 @@
+---
+# =============================================================================
+# Hostname and /etc/hosts Configuration
+# =============================================================================
+# Runs FIRST to ensure proper hostname resolution before any other tasks.
+# Required because cloud-init sets hostname to 127.0.0.1 which breaks IdM.
+
+- name: Disable cloud-init hosts management
+  ansible.builtin.lineinfile:
+    path: /etc/cloud/cloud.cfg
+    regexp: '^manage_etc_hosts:'
+    line: 'manage_etc_hosts: false'
+  notify: run cloud-init clean
+
+- name: Disable IPv6 via sysctl (keep loopback enabled for FreeIPA)
+  ansible.posix.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/99-disable-ipv6.conf
+    reload: true
+  loop:
+    - { name: 'net.ipv6.conf.all.disable_ipv6', value: '1' }
+    - { name: 'net.ipv6.conf.default.disable_ipv6', value: '1' }
+    - { name: 'net.ipv6.conf.lo.disable_ipv6', value: '0' }
+
+- name: Set hostname
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: Get host IP address
+  ansible.builtin.set_fact:
+    host_ip: "{{ ansible_host }}"
+
+- name: Configure /etc/hosts with correct IP
+  ansible.builtin.template:
+    src: hosts.j2
+    dest: /etc/hosts
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+
+- name: Ensure files is first in nsswitch.conf hosts
+  ansible.builtin.lineinfile:
+    path: /etc/nsswitch.conf
+    regexp: '^hosts:'
+    line: 'hosts:      files dns myhostname'
+    backup: true
+
+- name: Verify hostname in /etc/hosts
+  ansible.builtin.command: grep -E "^{{ host_ip }}\\s+{{ inventory_hostname }}" /etc/hosts
+  register: hostname_check
+  changed_when: false
+  failed_when: hostname_check.rc != 0

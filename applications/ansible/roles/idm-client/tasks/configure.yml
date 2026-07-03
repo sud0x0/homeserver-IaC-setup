@@ -1,0 +1,30 @@
+---
+# =============================================================================
+# IdM Client Post-Enrollment Configuration
+# =============================================================================
+
+- name: Configure chrony to use IdM server
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: /etc/chrony.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart chronyd
+
+- name: Ensure SSSD is configured for sudo
+  ansible.builtin.lineinfile:
+    path: /etc/sssd/sssd.conf
+    regexp: "^services"
+    line: "services = nss, pam, ssh, sudo"
+  notify: restart sssd
+
+- name: Configure sudo to use SSSD
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/sssd
+    content: |
+      # Enable SSSD for sudo
+      Defaults    env_keep += "KRB5CCNAME"
+    owner: root
+    group: root
+    mode: "0440"

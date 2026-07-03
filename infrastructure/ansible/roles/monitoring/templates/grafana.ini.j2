@@ -1,0 +1,37 @@
+# {{ ansible_managed }}
+# Grafana Configuration
+
+[server]
+protocol = http
+http_port = {{ grafana_port }}
+domain = {{ grafana_hostname }}
+root_url = %(protocol)s://%(domain)s:%(http_port)s/
+
+[database]
+type = sqlite3
+path = grafana.db
+
+[security]
+admin_user = {{ grafana_admin_user }}
+admin_password = {{ grafana_admin_password }}
+disable_gravatar = true
+
+[users]
+allow_sign_up = false
+auto_assign_org = true
+auto_assign_org_role = Viewer
+
+[auth.anonymous]
+enabled = false
+
+[log]
+mode = console file
+level = info
+
+[log.file]
+daily_rotate = true
+max_days = 7
+
+[analytics]
+reporting_enabled = false
+check_for_updates = false

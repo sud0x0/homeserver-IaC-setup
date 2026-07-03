@@ -1,0 +1,46 @@
+---
+# =============================================================================
+# Network Configuration
+# =============================================================================
+# Copy this file to network.yml and update with your values.
+# This file is gitignored - never commit your actual network.yml
+
+# Domain
+domain: home.local
+realm: HOME.LOCAL
+
+# Network
+network_gateway: 10.10.10.1
+network_subnet: 10.10.10.0
+network_cidr: "10.10.10.0/24"
+
+# DNS (IdM primary, gateway fallback)
+dns_servers:
+  - 10.10.10.11
+  - 10.10.10.1
+
+# NTP (IdM primary, public fallback)
+ntp_servers:
+  - 10.10.10.11
+  - pool.ntp.org
+ntp_fallback_pool: pool.ntp.org
+
+# DNS Forwarders (for IdM DNS - typically your gateway/router)
+dns_forwarders:
+  - 10.10.10.1
+
+# IdM Server
+idm_server: idm.home.local
+idm_server_ip: 10.10.10.11
+
+# Vault Server
+vault_server: vault.home.local
+vault_server_ip: 10.10.10.12
+
+# Monitoring Server
+monitoring_server: mon.home.local
+monitoring_server_ip: 10.10.10.14
+
+# Database Server
+db_server: db.home.local
+db_server_ip: 10.10.10.21

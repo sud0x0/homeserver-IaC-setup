@@ -1,0 +1,39 @@
+---
+# =============================================================================
+# IdM Client Enrollment Playbook for Application VMs
+# =============================================================================
+# Enrolls application hosts to the IdM server.
+# Requires infrastructure IdM server to be running.
+#
+# Run with: ansible-playbook playbooks/01-enrol.yml --ask-vault-pass
+# =============================================================================
+
+- name: Enroll application hosts to IdM
+  hosts: idm_clients
+  become: true
+  gather_facts: true
+  serial: 1  # Enroll one at a time to avoid race conditions
+
+  pre_tasks:
+    - name: Verify IdM server is reachable
+      ansible.builtin.wait_for:
+        host: "{{ idm_server }}"
+        port: 443
+        state: started
+        timeout: 60
+
+    - name: Display enrollment target
+      ansible.builtin.debug:
+        msg: "Enrolling {{ inventory_hostname }} to IdM server {{ idm_server }}"
+
+  roles:
+    - role: idm-client
+      tags:
+        - idm
+        - idm-client
+        - enrollment
+
+  post_tasks:
+    - name: Display enrollment status
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} enrolled to IdM successfully"

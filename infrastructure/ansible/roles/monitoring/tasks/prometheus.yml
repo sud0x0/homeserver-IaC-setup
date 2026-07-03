@@ -1,0 +1,45 @@
+---
+# =============================================================================
+# Prometheus Configuration
+# =============================================================================
+
+- name: Generate bcrypt hash for Prometheus basic auth
+  ansible.builtin.command:
+    cmd: python3 -c "import bcrypt; print(bcrypt.hashpw('{{ monitoring_basic_auth_password }}'.encode(), bcrypt.gensalt()).decode())"
+  register: prometheus_password_hash
+  changed_when: false
+  no_log: true
+
+- name: Set password hash fact
+  ansible.builtin.set_fact:
+    monitoring_basic_auth_password_hash: "{{ prometheus_password_hash.stdout }}"
+  no_log: true
+
+- name: Create Prometheus configuration
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: /etc/prometheus/prometheus.yml
+    owner: "{{ prometheus_user }}"
+    group: "{{ prometheus_user }}"
+    mode: "0644"
+  notify: restart prometheus
+
+- name: Create Prometheus web configuration (basic auth)
+  ansible.builtin.template:
+    src: prometheus-web.yml.j2
+    dest: /etc/prometheus/web.yml
+    owner: "{{ prometheus_user }}"
+    group: "{{ prometheus_user }}"
+    mode: "0600"
+  notify: restart prometheus
+
+- name: Create Prometheus systemd service
+  ansible.builtin.template:
+    src: prometheus.service.j2
+    dest: /etc/systemd/system/prometheus.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - reload systemd
+    - restart prometheus

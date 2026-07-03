@@ -1,0 +1,117 @@
+# =============================================================================
+# Homeserver IaC - Git Ignore
+# =============================================================================
+
+# =============================================================================
+# Infrastructure Terraform
+# =============================================================================
+infrastructure/terraform/*.tfvars
+infrastructure/terraform/*.tfvars.json
+infrastructure/terraform/.terraform/
+infrastructure/terraform/.terraform.lock.hcl
+infrastructure/terraform/*.tfstate
+infrastructure/terraform/*.tfstate.*
+infrastructure/terraform/crash.log
+infrastructure/terraform/crash.*.log
+infrastructure/terraform/*.tfplan
+infrastructure/terraform/override.tf
+infrastructure/terraform/override.tf.json
+infrastructure/terraform/*_override.tf
+infrastructure/terraform/*_override.tf.json
+
+# =============================================================================
+# Infrastructure Ansible
+# =============================================================================
+infrastructure/ansible/inventory/group_vars/all/vault.yml
+infrastructure/ansible/inventory/group_vars/all/network.yml
+infrastructure/ansible/inventory/hosts.yml
+infrastructure/ansible/.ansible_cache/
+infrastructure/ansible/.ansible/
+infrastructure/ansible/*.retry
+
+# =============================================================================
+# Applications Terraform
+# =============================================================================
+applications/terraform/*.tfvars
+applications/terraform/*.tfvars.json
+applications/terraform/.terraform/
+applications/terraform/.terraform.lock.hcl
+applications/terraform/*.tfstate
+applications/terraform/*.tfstate.*
+applications/terraform/crash.log
+applications/terraform/crash.*.log
+applications/terraform/*.tfplan
+applications/terraform/override.tf
+applications/terraform/override.tf.json
+applications/terraform/*_override.tf
+applications/terraform/*_override.tf.json
+
+# =============================================================================
+# Applications Ansible
+# =============================================================================
+applications/ansible/inventory/group_vars/all/vault.yml
+applications/ansible/inventory/group_vars/all/network.yml
+applications/ansible/inventory/hosts.yml
+applications/ansible/.ansible_cache/
+applications/ansible/.ansible/
+applications/ansible/*.retry
+
+# =============================================================================
+# Secrets and Credentials (global patterns)
+# =============================================================================
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+.env
+.env.*
+secrets/
+credentials/
+**/secrets.yml
+
+# =============================================================================
+# SSH Keys
+# =============================================================================
+id_rsa
+id_ed25519
+*.pub
+!*.pub.example
+
+# =============================================================================
+# IDE and Editors
+# =============================================================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# =============================================================================
+# Python
+# =============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+.venv/
+env/
+
+# =============================================================================
+# Logs
+# =============================================================================
+*.log
+logs/
+
+# =============================================================================
+# Backup and Temporary Files
+# =============================================================================
+*.backup
+*.bak
+*.orig
+tmp/
+temp/
+*.tmp
+plan.txt

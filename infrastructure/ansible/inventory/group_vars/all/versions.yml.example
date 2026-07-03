@@ -1,0 +1,25 @@
+---
+# =============================================================================
+# Software Versions
+# =============================================================================
+# Copy this file to versions.yml and update with desired versions.
+# These are required for software installed via binary download.
+# Check release pages for latest versions:
+#   - Vault: https://releases.hashicorp.com/vault/
+#   - Prometheus: https://github.com/prometheus/prometheus/releases
+#   - Loki: https://github.com/grafana/loki/releases
+
+# HashiCorp Vault
+vault_version: "1.15.4"
+
+# Prometheus
+prometheus_version: "2.48.1"
+
+# Loki
+loki_version: "2.9.3"
+
+# =============================================================================
+# The following use DNF repos and install latest automatically:
+#   - Grafana (grafana repo)
+#   - Alloy (grafana repo)
+# =============================================================================

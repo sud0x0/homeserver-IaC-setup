@@ -1,0 +1,43 @@
+# {{ ansible_managed }}
+# PostgreSQL Configuration
+
+# Connection Settings
+listen_addresses = '{{ postgresql_listen_addresses }}'
+port = {{ postgresql_port }}
+max_connections = {{ postgresql_max_connections }}
+
+# Memory Settings
+shared_buffers = {{ postgresql_shared_buffers }}
+effective_cache_size = {{ postgresql_effective_cache_size }}
+work_mem = {{ postgresql_work_mem }}
+maintenance_work_mem = {{ postgresql_maintenance_work_mem }}
+wal_buffers = {{ postgresql_wal_buffers }}
+
+# Checkpoint Settings
+checkpoint_completion_target = {{ postgresql_checkpoint_completion_target }}
+
+# Planner Settings
+random_page_cost = {{ postgresql_random_page_cost }}
+
+# Logging
+log_destination = '{{ postgresql_log_destination }}'
+logging_collector = {{ postgresql_logging_collector }}
+log_directory = '{{ postgresql_log_directory }}'
+log_filename = '{{ postgresql_log_filename }}'
+log_rotation_age = {{ postgresql_log_rotation_age }}
+log_rotation_size = {{ postgresql_log_rotation_size }}
+log_min_duration_statement = {{ postgresql_log_min_duration_statement }}
+log_line_prefix = '%m [%p] %q%u@%d '
+log_timezone = 'UTC'
+
+# Locale
+datestyle = 'iso, mdy'
+timezone = 'UTC'
+lc_messages = 'en_US.UTF-8'
+lc_monetary = 'en_US.UTF-8'
+lc_numeric = 'en_US.UTF-8'
+lc_time = 'en_US.UTF-8'
+default_text_search_config = 'pg_catalog.english'
+
+# SSL (disabled by default, enable with IdM certificates)
+ssl = off

@@ -1,0 +1,18 @@
+---
+# =============================================================================
+# Grafana Alloy Service Management
+# =============================================================================
+
+- name: Enable and start Alloy
+  ansible.builtin.systemd:
+    name: alloy
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Wait for Alloy to be ready
+  ansible.builtin.wait_for:
+    port: "{{ alloy_http_port }}"
+    host: localhost
+    state: started
+    timeout: 30

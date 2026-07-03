@@ -1,0 +1,12 @@
+# {{ ansible_managed }}
+# Grafana Alloy settings
+
+# The configuration file holding the Alloy config.
+CONFIG_FILE="{{ alloy_config_dir }}/config.alloy"
+
+# User-defined arguments to pass to the run command.
+# Listen on all interfaces so Prometheus can scrape metrics
+CUSTOM_ARGS="--server.http.listen-addr=0.0.0.0:{{ alloy_http_port }}"
+
+# Restart on system upgrade. Defaults to true.
+RESTART_ON_UPGRADE=true

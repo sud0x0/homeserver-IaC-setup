@@ -1,0 +1,28 @@
+---
+# =============================================================================
+# IdM Client Role - Main Entry Point
+# =============================================================================
+
+- name: Include installation tasks
+  ansible.builtin.include_tasks: install.yml
+  tags:
+    - idm-client
+    - idm-client-install
+
+- name: Include enrollment tasks
+  ansible.builtin.include_tasks: enroll.yml
+  tags:
+    - idm-client
+    - idm-client-enroll
+
+- name: Include configuration tasks
+  ansible.builtin.include_tasks: configure.yml
+  tags:
+    - idm-client
+    - idm-client-configure
+
+- name: Include service tasks
+  ansible.builtin.include_tasks: service.yml
+  tags:
+    - idm-client
+    - services

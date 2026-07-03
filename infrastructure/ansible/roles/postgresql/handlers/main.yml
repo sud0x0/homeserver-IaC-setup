@@ -1,0 +1,18 @@
+---
+# =============================================================================
+# PostgreSQL Handlers
+# =============================================================================
+
+- name: restart postgresql
+  ansible.builtin.systemd:
+    name: "postgresql-{{ postgresql_version }}"
+    state: restarted
+
+- name: reload postgresql
+  ansible.builtin.systemd:
+    name: "postgresql-{{ postgresql_version }}"
+    state: reloaded
+
+- name: reload firewalld
+  ansible.builtin.command: firewall-cmd --reload
+  changed_when: true

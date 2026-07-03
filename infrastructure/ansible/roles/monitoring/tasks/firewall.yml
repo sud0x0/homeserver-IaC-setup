@@ -1,0 +1,12 @@
+---
+# =============================================================================
+# Monitoring Firewall Configuration
+# =============================================================================
+
+- name: Allow monitoring ports through firewall
+  ansible.posix.firewalld:
+    port: "{{ item }}"
+    permanent: true
+    state: enabled
+    immediate: true
+  loop: "{{ monitoring_firewall_ports }}"

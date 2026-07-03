@@ -1,0 +1,27 @@
+---
+# =============================================================================
+# Package Installation
+# =============================================================================
+
+- name: Remove insecure packages
+  ansible.builtin.dnf:
+    name: "{{ base_packages_remove }}"
+    state: absent
+  ignore_errors: true
+
+- name: Install base packages
+  ansible.builtin.dnf:
+    name: "{{ base_packages }}"
+    state: present
+
+- name: Ensure DNF automatic security updates are configured
+  ansible.builtin.dnf:
+    name: dnf-automatic
+    state: present
+
+- name: Configure DNF automatic for security updates only
+  ansible.builtin.lineinfile:
+    path: /etc/dnf/automatic.conf
+    regexp: "^upgrade_type"
+    line: "upgrade_type = security"
+  notify: restart dnf-automatic

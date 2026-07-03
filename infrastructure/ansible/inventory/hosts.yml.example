@@ -1,0 +1,46 @@
+---
+# =============================================================================
+# Ansible Inventory
+# =============================================================================
+# Copy this file to hosts.yml and update with your VM IPs.
+# This file is gitignored - never commit your actual hosts.yml
+
+all:
+  children:
+    infrastructure:
+      hosts:
+        idm.home.local:
+          ansible_host: 10.10.10.11
+        vault.home.local:
+          ansible_host: 10.10.10.12
+        mon.home.local:
+          ansible_host: 10.10.10.13
+
+    applications:
+      hosts:
+        db.home.local:
+          ansible_host: 10.10.10.21
+
+    # Service-specific groups for targeted playbooks
+    idm_servers:
+      hosts:
+        idm.home.local:
+
+    vault_servers:
+      hosts:
+        vault.home.local:
+
+    monitoring_servers:
+      hosts:
+        mon.home.local:
+
+    db_servers:
+      hosts:
+        db.home.local:
+
+    # Hosts that need IdM client enrollment (all except IdM server)
+    idm_clients:
+      hosts:
+        vault.home.local:
+        mon.home.local:
+        db.home.local:

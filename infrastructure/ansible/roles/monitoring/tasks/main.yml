@@ -1,0 +1,46 @@
+---
+# =============================================================================
+# Monitoring Role - Main Entry Point
+# =============================================================================
+
+- name: Include installation tasks
+  ansible.builtin.include_tasks: install.yml
+  tags:
+    - monitoring
+    - monitoring-install
+
+- name: Include SELinux tasks
+  ansible.builtin.include_tasks: selinux.yml
+  tags:
+    - monitoring
+    - selinux
+
+- name: Include firewall tasks
+  ansible.builtin.include_tasks: firewall.yml
+  tags:
+    - monitoring
+    - firewall
+
+- name: Include Prometheus configuration
+  ansible.builtin.include_tasks: prometheus.yml
+  tags:
+    - monitoring
+    - prometheus
+
+- name: Include Loki configuration
+  ansible.builtin.include_tasks: loki.yml
+  tags:
+    - monitoring
+    - loki
+
+- name: Include Grafana configuration
+  ansible.builtin.include_tasks: grafana.yml
+  tags:
+    - monitoring
+    - grafana
+
+- name: Include service tasks
+  ansible.builtin.include_tasks: service.yml
+  tags:
+    - monitoring
+    - services

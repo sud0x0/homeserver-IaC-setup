@@ -1,0 +1,36 @@
+---
+# =============================================================================
+# Base Role - Main Entry Point
+# =============================================================================
+
+- name: Include hostname configuration tasks
+  ansible.builtin.include_tasks: hostname.yml
+  tags:
+    - base
+    - hostname
+    - hosts
+
+- name: Include SELinux tasks
+  ansible.builtin.include_tasks: selinux.yml
+  tags:
+    - base
+    - selinux
+
+- name: Include package tasks
+  ansible.builtin.include_tasks: install.yml
+  tags:
+    - base
+    - packages
+
+- name: Include security hardening tasks
+  ansible.builtin.include_tasks: configure.yml
+  tags:
+    - base
+    - security
+    - hardening
+
+- name: Include service tasks
+  ansible.builtin.include_tasks: service.yml
+  tags:
+    - base
+    - services

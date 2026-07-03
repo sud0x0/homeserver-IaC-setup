@@ -1,0 +1,71 @@
+---
+# =============================================================================
+# PostgreSQL Role Defaults
+# =============================================================================
+
+# PostgreSQL Version
+postgresql_version: 17
+
+# Directories
+postgresql_data_dir: "/var/lib/pgsql/{{ postgresql_version }}/data"
+postgresql_log_dir: "/var/log/pgsql"
+
+# Network
+postgresql_port: 5432
+postgresql_listen_addresses: "*"
+postgresql_max_connections: 200
+
+# Authentication
+postgresql_hba_entries:
+  - type: local
+    database: all
+    user: postgres
+    method: peer
+  - type: local
+    database: all
+    user: all
+    method: peer
+  - type: host
+    database: all
+    user: all
+    address: "127.0.0.1/32"
+    method: scram-sha-256
+  - type: host
+    database: all
+    user: all
+    address: "{{ network_cidr }}"
+    method: scram-sha-256
+
+# Performance (for 4GB RAM)
+postgresql_shared_buffers: 1GB
+postgresql_effective_cache_size: 3GB
+postgresql_work_mem: 64MB
+postgresql_maintenance_work_mem: 256MB
+postgresql_wal_buffers: 64MB
+postgresql_checkpoint_completion_target: 0.9
+postgresql_random_page_cost: 1.1
+
+# Logging
+postgresql_log_destination: stderr
+postgresql_logging_collector: "on"
+postgresql_log_directory: log
+postgresql_log_filename: "postgresql-%Y-%m-%d.log"
+postgresql_log_rotation_age: 1d
+postgresql_log_rotation_size: 100MB
+postgresql_log_min_duration_statement: 1000
+
+# SELinux
+postgresql_selinux_ports:
+  - port: 5432
+    proto: tcp
+    setype: postgresql_port_t
+
+# Firewall
+postgresql_firewall_ports:
+  - 5432/tcp
+
+# Databases to create (configured in group_vars)
+postgresql_databases: []
+
+# Users to create (configured in group_vars)
+postgresql_users: []

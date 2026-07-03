@@ -1,0 +1,12 @@
+---
+# =============================================================================
+# PostgreSQL SELinux Configuration
+# =============================================================================
+
+- name: Allow PostgreSQL ports in SELinux
+  community.general.seport:
+    ports: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    setype: "{{ item.setype }}"
+    state: present
+  loop: "{{ postgresql_selinux_ports }}"

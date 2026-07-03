@@ -1,0 +1,18 @@
+# {{ ansible_managed }}
+# Fail2ban Configuration
+
+[DEFAULT]
+bantime = {{ base_fail2ban_bantime }}
+findtime = {{ base_fail2ban_findtime }}
+maxretry = {{ base_fail2ban_maxretry }}
+backend = systemd
+banaction = firewallcmd-rich-rules[actiontype=<multiport>]
+banaction_allports = firewallcmd-rich-rules[actiontype=<allports>]
+
+[sshd]
+enabled = true
+port = {{ base_ssh_port }}
+logpath = %(sshd_log)s
+backend = %(sshd_backend)s
+maxretry = 3
+bantime = 3600

@@ -1,0 +1,39 @@
+---
+# =============================================================================
+# IdM Server Playbook
+# =============================================================================
+# Installs and configures Red Hat IdM (FreeIPA) server.
+# This must run BEFORE enrolling other hosts.
+#
+# Run with: ansible-playbook playbooks/01-idm.yml
+# =============================================================================
+
+- name: Install IdM server
+  hosts: idm_servers
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Verify this is the IdM server
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname in groups['idm_servers']
+        fail_msg: "This playbook must only run on IdM servers"
+
+  roles:
+    - role: idm-server
+      tags:
+        - idm
+        - idm-server
+    - role: alloy
+      tags:
+        - alloy
+
+  post_tasks:
+    - name: Display IdM access information
+      ansible.builtin.debug:
+        msg: |
+          IdM Server Installation Complete!
+          Web UI: https://{{ ansible_facts['fqdn'] }}
+          Admin user: admin
+          Realm: {{ idm_realm }}

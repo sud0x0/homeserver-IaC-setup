@@ -1,0 +1,37 @@
+---
+# =============================================================================
+# IdM Server Prerequisites
+# =============================================================================
+
+- name: Verify hostname is set correctly
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['fqdn'] == idm_server_hostname
+    fail_msg: "Hostname mismatch: expected {{ idm_server_hostname }}, got {{ ansible_facts['fqdn'] }}"
+    success_msg: "Hostname is correctly set to {{ idm_server_hostname }}"
+
+- name: Verify /etc/hosts has correct IdM entry
+  ansible.builtin.command: getent hosts {{ idm_server_hostname }}
+  register: hosts_check
+  changed_when: false
+  failed_when: idm_server_ip not in hosts_check.stdout
+
+- name: Ensure entropy is available
+  ansible.builtin.dnf:
+    name: rng-tools
+    state: present
+
+- name: Start rngd for entropy
+  ansible.builtin.systemd:
+    name: rngd
+    state: started
+    enabled: true
+
+- name: Check if IdM is already installed
+  ansible.builtin.stat:
+    path: /etc/ipa/default.conf
+  register: idm_installed
+
+- name: Display IdM installation status
+  ansible.builtin.debug:
+    msg: "IdM is {{ 'already installed' if idm_installed.stat.exists else 'not installed' }}"

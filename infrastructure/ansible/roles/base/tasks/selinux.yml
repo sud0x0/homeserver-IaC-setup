@@ -1,0 +1,29 @@
+---
+# =============================================================================
+# SELinux Configuration - NEVER DISABLE
+# =============================================================================
+
+- name: Ensure SELinux is enforcing
+  ansible.posix.selinux:
+    policy: "{{ base_selinux_policy }}"
+    state: "{{ base_selinux_state }}"
+  register: selinux_result
+
+- name: Check if reboot is required for SELinux changes
+  ansible.builtin.debug:
+    msg: "SELinux state changed - reboot may be required"
+  when: selinux_result.reboot_required | default(false)
+
+- name: Install SELinux troubleshooting tools
+  ansible.builtin.dnf:
+    name:
+      - policycoreutils-python-utils
+      - setroubleshoot-server
+      - setools-console
+    state: present
+
+- name: Ensure auditd is running for SELinux logging
+  ansible.builtin.systemd:
+    name: auditd
+    state: started
+    enabled: true

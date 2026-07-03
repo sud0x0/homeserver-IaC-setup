@@ -1,0 +1,86 @@
+// {{ ansible_managed }}
+// Grafana Alloy Configuration
+
+// ============================================================================
+// Logging Configuration
+// ============================================================================
+
+logging {
+  level = "info"
+}
+
+
+// ============================================================================
+// Node Exporter - System Metrics
+// ============================================================================
+
+prometheus.exporter.unix "node" {
+  set_collectors = [
+    "cpu",
+    "diskstats",
+    "filesystem",
+    "loadavg",
+    "meminfo",
+    "netdev",
+    "stat",
+    "time",
+    "uname",
+    "vmstat",
+  ]
+}
+
+// ============================================================================
+// Journal Log Collection
+// ============================================================================
+{% if alloy_journal_enabled %}
+
+loki.source.journal "journal" {
+  forward_to = [loki.write.default.receiver]
+  relabel_rules = loki.relabel.journal.rules
+  labels = {
+    job = "journal",
+    hostname = "{{ ansible_facts['hostname'] }}",
+  }
+}
+
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label = "unit"
+  }
+
+  rule {
+    source_labels = ["__journal__hostname"]
+    target_label = "host"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label = "level"
+  }
+}
+{% endif %}
+
+// ============================================================================
+// Loki Write
+// ============================================================================
+
+loki.write "default" {
+  endpoint {
+    url = "{{ alloy_loki_endpoint }}"
+    tenant_id = "{{ alloy_loki_tenant_id }}"
+  }
+
+  external_labels = {
+    hostname = "{{ ansible_facts['hostname'] }}",
+    environment = "{{ alloy_labels.environment }}",
+  }
+}
+
+// ============================================================================
+// Alloy Self Metrics (also exposed via HTTP server)
+// ============================================================================
+
+prometheus.exporter.self "alloy" {}

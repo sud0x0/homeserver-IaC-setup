@@ -1,0 +1,40 @@
+---
+# =============================================================================
+# PostgreSQL Role - Main Entry Point
+# =============================================================================
+
+- name: Include installation tasks
+  ansible.builtin.include_tasks: install.yml
+  tags:
+    - postgresql
+    - postgresql-install
+
+- name: Include SELinux tasks
+  ansible.builtin.include_tasks: selinux.yml
+  tags:
+    - postgresql
+    - selinux
+
+- name: Include firewall tasks
+  ansible.builtin.include_tasks: firewall.yml
+  tags:
+    - postgresql
+    - firewall
+
+- name: Include configuration tasks
+  ansible.builtin.include_tasks: configure.yml
+  tags:
+    - postgresql
+    - postgresql-configure
+
+- name: Include service tasks
+  ansible.builtin.include_tasks: service.yml
+  tags:
+    - postgresql
+    - services
+
+- name: Include database/user setup tasks
+  ansible.builtin.include_tasks: databases.yml
+  tags:
+    - postgresql
+    - postgresql-databases

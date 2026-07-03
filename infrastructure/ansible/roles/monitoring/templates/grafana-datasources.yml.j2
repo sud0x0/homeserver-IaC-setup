@@ -1,0 +1,26 @@
+# {{ ansible_managed }}
+# Grafana Datasources Provisioning
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://localhost:{{ prometheus_port }}
+    isDefault: true
+    editable: false
+    basicAuth: true
+    basicAuthUser: "{{ monitoring_basic_auth_user }}"
+    secureJsonData:
+      basicAuthPassword: "{{ monitoring_basic_auth_password }}"
+
+  - name: Loki
+    type: loki
+    access: proxy
+    url: http://localhost:{{ loki_port }}
+    editable: false
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+    secureJsonData:
+      httpHeaderValue1: "{{ loki_tenant_id }}"

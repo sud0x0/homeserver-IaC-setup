@@ -1,0 +1,24 @@
+---
+# =============================================================================
+# Application VMs Ansible Inventory
+# =============================================================================
+# Copy this file to hosts.yml and update with your VM IPs.
+# This file is gitignored - never commit your actual hosts.yml
+#
+# After running `terraform apply`, you can generate this inventory using:
+#   terraform output -raw ansible_inventory > ../ansible/inventory/hosts.yml
+
+all:
+  children:
+    # All application VMs
+    applications:
+      hosts:
+        # Example:
+        # myapp.home.local:
+        #   ansible_host: 10.10.10.31
+
+    # Hosts that need IdM client enrollment (all applications)
+    idm_clients:
+      hosts:
+        # Example:
+        # myapp.home.local:

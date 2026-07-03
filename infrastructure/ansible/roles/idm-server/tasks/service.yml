@@ -1,0 +1,25 @@
+---
+# =============================================================================
+# IdM Server Service Management
+# =============================================================================
+
+- name: Ensure IPA services are running
+  ansible.builtin.command: ipactl status
+  register: ipa_status
+  changed_when: false
+  failed_when: false
+
+- name: Start IPA services if not running
+  ansible.builtin.command: ipactl start
+  when: ipa_status.rc != 0
+  changed_when: true
+
+- name: Verify IdM web UI is accessible
+  ansible.builtin.uri:
+    url: "https://{{ idm_server_hostname }}/ipa/ui/"
+    validate_certs: false
+    status_code: 200
+  register: idm_web_check
+  retries: 3
+  delay: 10
+  until: idm_web_check.status == 200

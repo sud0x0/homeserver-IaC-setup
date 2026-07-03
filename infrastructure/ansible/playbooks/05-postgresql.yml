@@ -1,0 +1,37 @@
+---
+# =============================================================================
+# PostgreSQL Playbook
+# =============================================================================
+# Installs PostgreSQL 17 database server.
+#
+# Run with: ansible-playbook playbooks/06-postgresql.yml
+# =============================================================================
+
+- name: Install PostgreSQL
+  hosts: db_servers
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: postgresql
+      tags:
+        - postgresql
+        - database
+
+    - role: alloy
+      tags:
+        - alloy
+        - monitoring
+
+  post_tasks:
+    - name: Display PostgreSQL information
+      ansible.builtin.debug:
+        msg: |
+          PostgreSQL Installation Complete!
+
+          Host: {{ ansible_facts['default_ipv4']['address'] }}
+          Port: {{ postgresql_port }}
+          Data directory: {{ postgresql_data_dir }}
+
+          Connect with:
+            psql -h {{ ansible_facts['default_ipv4']['address'] }} -U <username> -d <database>

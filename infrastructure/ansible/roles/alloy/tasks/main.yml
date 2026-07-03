@@ -1,0 +1,34 @@
+---
+# =============================================================================
+# Grafana Alloy Role - Main Entry Point
+# =============================================================================
+
+- name: Include installation tasks
+  ansible.builtin.include_tasks: install.yml
+  tags:
+    - alloy
+    - alloy-install
+
+- name: Include SELinux tasks
+  ansible.builtin.include_tasks: selinux.yml
+  tags:
+    - alloy
+    - selinux
+
+- name: Include firewall tasks
+  ansible.builtin.include_tasks: firewall.yml
+  tags:
+    - alloy
+    - firewall
+
+- name: Include configuration tasks
+  ansible.builtin.include_tasks: configure.yml
+  tags:
+    - alloy
+    - alloy-configure
+
+- name: Include service tasks
+  ansible.builtin.include_tasks: service.yml
+  tags:
+    - alloy
+    - services

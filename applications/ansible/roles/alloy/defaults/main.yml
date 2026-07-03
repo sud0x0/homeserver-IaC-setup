@@ -1,0 +1,43 @@
+---
+# =============================================================================
+# Grafana Alloy Role Defaults
+# =============================================================================
+
+# Alloy installs latest from DNF repo automatically
+
+# Directories
+alloy_config_dir: /etc/alloy
+alloy_data_dir: /var/lib/alloy
+
+# User
+alloy_user: alloy
+alloy_group: alloy
+
+# Network
+alloy_http_port: 12345
+
+# Monitoring Server
+alloy_loki_endpoint: "http://mon.{{ domain }}:3100/loki/api/v1/push"
+alloy_prometheus_remote_write: "http://mon.{{ domain }}:9090/api/v1/write"
+
+# Loki authentication (tenant ID for multi-tenancy)
+alloy_loki_tenant_id: "{{ vault_loki_tenant_id | default('homeserver') }}"
+
+# Log collection
+alloy_journal_enabled: true
+alloy_syslog_enabled: true
+
+# Labels
+alloy_labels:
+  environment: homeserver
+  domain: "{{ domain }}"
+
+# SELinux
+alloy_selinux_ports:
+  - port: 12345
+    proto: tcp
+    setype: http_port_t
+
+# Firewall
+alloy_firewall_ports:
+  - 12345/tcp  # Alloy HTTP

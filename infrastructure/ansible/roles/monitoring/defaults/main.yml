@@ -1,0 +1,71 @@
+---
+# =============================================================================
+# Monitoring Role Defaults (Loki + Prometheus + Grafana)
+# =============================================================================
+
+# Versions - REQUIRED: Set prometheus_version and loki_version in inventory/group_vars/all/versions.yml
+# prometheus_version: "x.x.x"
+# loki_version: "x.x.x"
+# Grafana installs latest from DNF repo automatically
+
+# Grafana Configuration
+grafana_hostname: "mon.{{ domain }}"
+grafana_port: 3000
+grafana_admin_user: admin
+grafana_admin_password: "{{ vault_grafana_admin_password }}"
+
+# Prometheus Configuration
+prometheus_port: 9091  # 9090 is used by Cockpit
+prometheus_retention_time: 15d
+prometheus_retention_size: 50GB
+
+# Loki Configuration
+loki_port: 3100
+loki_retention_period: 720h  # 30 days
+
+# Authentication (credentials in vault.yml)
+monitoring_basic_auth_user: "{{ vault_monitoring_user | default('monitor') }}"
+monitoring_basic_auth_password: "{{ vault_monitoring_password }}"
+
+# Loki tenant ID (for multi-tenancy auth)
+loki_tenant_id: "{{ vault_loki_tenant_id | default('homeserver') }}"
+
+# Directories
+monitoring_data_dir: /var/lib/monitoring
+grafana_data_dir: "{{ monitoring_data_dir }}/grafana"
+prometheus_data_dir: "{{ monitoring_data_dir }}/prometheus"
+loki_data_dir: "{{ monitoring_data_dir }}/loki"
+
+# Users
+grafana_user: grafana
+prometheus_user: prometheus
+loki_user: loki
+
+# Prometheus scrape configuration
+prometheus_scrape_interval: 15s
+prometheus_evaluation_interval: 15s
+
+# Alloy metrics port (must match alloy role)
+alloy_http_port: 12345
+
+# SELinux
+monitoring_selinux_ports:
+  - port: 3000
+    proto: tcp
+    setype: http_port_t
+  - port: 9091
+    proto: tcp
+    setype: http_port_t
+  - port: 3100
+    proto: tcp
+    setype: http_port_t
+
+# Firewall
+monitoring_firewall_ports:
+  - 3000/tcp   # Grafana
+  - 9091/tcp   # Prometheus
+  - 3100/tcp   # Loki
+
+# Download URLs
+prometheus_download_url: "https://github.com/prometheus/prometheus/releases/download/v{{ prometheus_version }}/prometheus-{{ prometheus_version }}.linux-amd64.tar.gz"
+loki_download_url: "https://github.com/grafana/loki/releases/download/v{{ loki_version }}/loki-linux-amd64.zip"

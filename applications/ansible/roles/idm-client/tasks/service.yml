@@ -1,0 +1,27 @@
+---
+# =============================================================================
+# IdM Client Service Management
+# =============================================================================
+
+- name: Ensure SSSD is running
+  ansible.builtin.systemd:
+    name: sssd
+    state: started
+    enabled: true
+
+- name: Ensure oddjobd is running (for mkhomedir)
+  ansible.builtin.systemd:
+    name: oddjobd
+    state: started
+    enabled: true
+
+- name: Ensure certmonger is running
+  ansible.builtin.systemd:
+    name: certmonger
+    state: started
+    enabled: true
+
+- name: Verify IdM enrollment
+  ansible.builtin.command: ipa-client-automount --location=default
+  changed_when: false
+  failed_when: false

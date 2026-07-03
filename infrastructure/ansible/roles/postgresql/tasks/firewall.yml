@@ -1,0 +1,12 @@
+---
+# =============================================================================
+# PostgreSQL Firewall Configuration
+# =============================================================================
+
+- name: Allow PostgreSQL ports through firewall
+  ansible.posix.firewalld:
+    port: "{{ item }}"
+    permanent: true
+    state: enabled
+    immediate: true
+  loop: "{{ postgresql_firewall_ports }}"

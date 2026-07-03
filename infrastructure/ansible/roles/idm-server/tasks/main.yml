@@ -1,0 +1,40 @@
+---
+# =============================================================================
+# IdM Server Role - Main Entry Point
+# =============================================================================
+
+- name: Include prerequisite tasks
+  ansible.builtin.include_tasks: prereqs.yml
+  tags:
+    - idm
+    - idm-prereqs
+
+- name: Include installation tasks
+  ansible.builtin.include_tasks: install.yml
+  tags:
+    - idm
+    - idm-install
+
+- name: Include SELinux tasks
+  ansible.builtin.include_tasks: selinux.yml
+  tags:
+    - idm
+    - selinux
+
+- name: Include firewall tasks
+  ansible.builtin.include_tasks: firewall.yml
+  tags:
+    - idm
+    - firewall
+
+- name: Include configuration tasks
+  ansible.builtin.include_tasks: configure.yml
+  tags:
+    - idm
+    - idm-configure
+
+- name: Include service tasks
+  ansible.builtin.include_tasks: service.yml
+  tags:
+    - idm
+    - services

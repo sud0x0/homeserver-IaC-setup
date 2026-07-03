@@ -1,0 +1,12 @@
+---
+# =============================================================================
+# Grafana Alloy SELinux Configuration
+# =============================================================================
+
+- name: Allow Alloy ports in SELinux
+  community.general.seport:
+    ports: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    setype: "{{ item.setype }}"
+    state: present
+  loop: "{{ alloy_selinux_ports }}"

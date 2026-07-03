@@ -1,0 +1,49 @@
+---
+# =============================================================================
+# Finalise Playbook - Disable Setup User
+# =============================================================================
+# Disables the bootstrap 'setup' user on all hosts after infrastructure
+# deployment is complete. Run this LAST after all other playbooks succeed.
+#
+# WARNING: After running this playbook, you must use IdM credentials to
+# connect to hosts. Ensure you have uploaded your SSH key to IdM first.
+#
+# Run with: ansible-playbook playbooks/07-finalise.yml
+# =============================================================================
+
+- name: Finalise infrastructure and disable setup user
+  hosts: all
+  become: true
+  gather_facts: false
+
+  vars:
+    bootstrap_user: setup
+
+  tasks:
+    - name: Verify IdM enrollment before disabling setup user
+      ansible.builtin.stat:
+        path: /etc/ipa/default.conf
+      register: idm_enrolled
+
+    - name: Fail if host is not enrolled to IdM
+      ansible.builtin.fail:
+        msg: "Host {{ inventory_hostname }} is not enrolled to IdM. Cannot disable setup user safely."
+      when: not idm_enrolled.stat.exists
+
+    - name: Lock setup user password
+      ansible.builtin.user:
+        name: "{{ bootstrap_user }}"
+        state: present
+        password_lock: true
+        shell: /sbin/nologin
+
+    - name: Remove setup user SSH authorized_keys
+      ansible.builtin.file:
+        path: "/home/{{ bootstrap_user }}/.ssh/authorized_keys"
+        state: absent
+
+    - name: Display completion message
+      ansible.builtin.debug:
+        msg: |
+          Setup user '{{ bootstrap_user }}' has been disabled on {{ inventory_hostname }}.
+          Use IdM credentials for future access.

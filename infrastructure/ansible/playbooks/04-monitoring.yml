@@ -1,0 +1,41 @@
+---
+# =============================================================================
+# Monitoring Stack Playbook
+# =============================================================================
+# Installs Loki, Prometheus, and Grafana for centralised monitoring.
+#
+# Run with: ansible-playbook playbooks/05-monitoring.yml
+# =============================================================================
+
+- name: Install Monitoring Stack
+  hosts: monitoring_servers
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: monitoring
+      tags:
+        - monitoring
+        - loki
+        - prometheus
+        - grafana
+
+    - role: alloy
+      tags:
+        - alloy
+
+  post_tasks:
+    - name: Display monitoring access information
+      ansible.builtin.debug:
+        msg: |
+          Monitoring Stack Installation Complete!
+
+          Grafana: http://{{ grafana_hostname }}:{{ grafana_port }}
+          Admin user: {{ grafana_admin_user }}
+
+          Prometheus: http://{{ ansible_facts['default_ipv4']['address'] }}:{{ prometheus_port }}
+          Loki: http://{{ ansible_facts['default_ipv4']['address'] }}:{{ loki_port }}
+
+          Pre-configured datasources:
+          - Prometheus (default)
+          - Loki

@@ -1,0 +1,35 @@
+---
+# =============================================================================
+# IdM Client Enrollment Playbook
+# =============================================================================
+# Enrolls all non-IdM hosts to the IdM server.
+# This must run AFTER IdM server is installed.
+#
+# Run with: ansible-playbook playbooks/02-enrol.yml
+# =============================================================================
+
+- name: Enroll hosts to IdM
+  hosts: idm_clients
+  become: true
+  gather_facts: true
+  serial: 1  # Enroll one at a time to avoid race conditions
+
+  pre_tasks:
+    - name: Verify IdM server is reachable
+      ansible.builtin.wait_for:
+        host: "{{ idm_server }}"
+        port: 443
+        state: started
+        timeout: 60
+
+  roles:
+    - role: idm-client
+      tags:
+        - idm
+        - idm-client
+        - enrollment
+
+  post_tasks:
+    - name: Display enrollment status
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} enrolled to IdM successfully"

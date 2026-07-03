@@ -1,0 +1,44 @@
+---
+# =============================================================================
+# Grafana Alloy Installation
+# =============================================================================
+
+- name: Add Grafana repository
+  ansible.builtin.yum_repository:
+    name: grafana
+    description: Grafana Repository
+    baseurl: https://rpm.grafana.com
+    gpgcheck: true
+    gpgkey: https://rpm.grafana.com/gpg.key
+    enabled: true
+
+- name: Install Grafana Alloy (latest from repo)
+  ansible.builtin.dnf:
+    name: alloy
+    state: latest
+
+- name: Create Alloy user
+  ansible.builtin.user:
+    name: "{{ alloy_user }}"
+    group: "{{ alloy_group }}"
+    system: true
+    shell: /sbin/nologin
+    createhome: false
+    state: present
+
+- name: Create Alloy directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ alloy_user }}"
+    group: "{{ alloy_group }}"
+    mode: "0755"
+  loop:
+    - "{{ alloy_config_dir }}"
+    - "{{ alloy_data_dir }}"
+
+- name: Add alloy user to systemd-journal group for log reading
+  ansible.builtin.user:
+    name: "{{ alloy_user }}"
+    groups: systemd-journal
+    append: true

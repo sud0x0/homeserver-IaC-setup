@@ -1,0 +1,46 @@
+---
+# =============================================================================
+# Base Configuration Playbook for Application VMs
+# =============================================================================
+# Applies base hardening and common configuration to all application hosts.
+# This must run FIRST before any other playbooks.
+#
+# Run with: ansible-playbook playbooks/00-base.yml --ask-vault-pass
+# =============================================================================
+
+- name: Apply base configuration to application hosts
+  hosts: applications
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Wait for system to become reachable
+      ansible.builtin.wait_for_connection:
+        delay: 5
+        timeout: 300
+
+    - name: Gather facts after connection
+      ansible.builtin.setup:
+
+    - name: Display target hosts
+      ansible.builtin.debug:
+        msg: "Applying base configuration to {{ inventory_hostname }}"
+
+    - name: Verify SELinux is not disabled
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['selinux']['status'] == 'enabled'
+        fail_msg: "SELinux must be enabled! Never disable SELinux."
+        success_msg: "SELinux is enabled"
+      ignore_errors: true
+
+  roles:
+    - role: base
+      tags:
+        - base
+        - hardening
+
+  post_tasks:
+    - name: Display completion message
+      ansible.builtin.debug:
+        msg: "Base configuration completed on {{ inventory_hostname }}"

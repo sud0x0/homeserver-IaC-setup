@@ -1,0 +1,45 @@
+---
+# =============================================================================
+# Infrastructure Group Variables
+# =============================================================================
+
+# These hosts are critical infrastructure services
+infrastructure_tier: core
+
+# Additional packages for infrastructure hosts
+infrastructure_packages:
+  - python3-pip
+  - python3-libselinux
+  - firewalld
+
+# =============================================================================
+# IdM Server Configuration (idm_servers group)
+# =============================================================================
+
+idm_admin_password: "{{ vault_idm_admin_password }}"
+idm_dm_password: "{{ vault_idm_dm_password }}"
+idm_domain: "{{ domain }}"
+idm_realm: "{{ realm }}"
+idm_setup_dns: true
+idm_setup_ca: true
+idm_forwarders: "{{ dns_forwarders | default(['1.1.1.1', '8.8.8.8']) }}"
+
+# =============================================================================
+# Vault Configuration (vault_servers group)
+# =============================================================================
+
+# vault_version: Set in versions.yml
+vault_storage_backend: file
+vault_api_addr: "https://vault.{{ domain }}:8200"
+vault_cluster_addr: "https://vault.{{ domain }}:8201"
+
+# =============================================================================
+# Monitoring Configuration (monitoring_servers group)
+# =============================================================================
+
+grafana_admin_password: "{{ vault_grafana_admin_password }}"
+# prometheus_version: Set in versions.yml
+# loki_version: Set in versions.yml
+# Grafana installs latest from repo
+
+# Prometheus scrape targets (dynamically generated from inventory in template)

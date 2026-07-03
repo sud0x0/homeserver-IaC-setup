@@ -1,0 +1,13 @@
+---
+# =============================================================================
+# Grafana Alloy Handlers
+# =============================================================================
+
+- name: restart alloy
+  ansible.builtin.systemd:
+    name: alloy
+    state: restarted
+
+- name: reload firewalld
+  ansible.builtin.command: firewall-cmd --reload
+  changed_when: true

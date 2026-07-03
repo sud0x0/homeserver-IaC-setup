@@ -1,0 +1,27 @@
+# {{ ansible_managed }}
+# HashiCorp Vault Configuration
+
+ui = {{ vault_ui_enabled | lower }}
+
+storage "file" {
+  path = "{{ vault_data_dir }}"
+}
+
+listener "tcp" {
+  address       = "{{ vault_listen_address }}"
+  cluster_address = "{{ vault_cluster_address }}"
+{% if vault_tls_disable %}
+  tls_disable   = true
+{% else %}
+  tls_cert_file = "{{ vault_tls_cert_file }}"
+  tls_key_file  = "{{ vault_tls_key_file }}"
+  tls_disable   = false
+{% endif %}
+}
+
+api_addr     = "{{ vault_api_addr }}"
+cluster_addr = "{{ vault_cluster_addr }}"
+
+disable_mlock = false
+
+log_level = "info"

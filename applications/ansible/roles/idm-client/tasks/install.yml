@@ -1,0 +1,14 @@
+---
+# =============================================================================
+# IdM Client Package Installation
+# =============================================================================
+
+- name: Install IdM client packages
+  ansible.builtin.dnf:
+    name: "{{ idm_client_packages }}"
+    state: present
+
+- name: Check if already enrolled to IdM
+  ansible.builtin.stat:
+    path: /etc/ipa/default.conf
+  register: idm_client_enrolled

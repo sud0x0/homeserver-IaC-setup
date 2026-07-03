@@ -1,0 +1,128 @@
+---
+# =============================================================================
+# Monitoring Stack Installation
+# =============================================================================
+
+- name: Install pip for bcrypt installation
+  ansible.builtin.dnf:
+    name: python3-pip
+    state: present
+
+- name: Install bcrypt for password hashing
+  ansible.builtin.pip:
+    name: bcrypt
+    state: present
+
+- name: Create monitoring users
+  ansible.builtin.user:
+    name: "{{ item }}"
+    system: true
+    shell: /sbin/nologin
+    createhome: false
+    state: present
+  loop:
+    - "{{ prometheus_user }}"
+    - "{{ loki_user }}"
+    - "{{ grafana_user }}"
+
+- name: Create monitoring directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.owner }}"
+    mode: "0755"
+  loop:
+    - { path: "{{ monitoring_data_dir }}", owner: root }
+    - { path: "{{ prometheus_data_dir }}", owner: "{{ prometheus_user }}" }
+    - { path: "{{ loki_data_dir }}", owner: "{{ loki_user }}" }
+    - { path: "{{ grafana_data_dir }}", owner: "{{ grafana_user }}" }
+    - { path: /etc/prometheus, owner: "{{ prometheus_user }}" }
+    - { path: /etc/loki, owner: "{{ loki_user }}" }
+
+# Prometheus Installation
+- name: Check if Prometheus is installed
+  ansible.builtin.stat:
+    path: /usr/local/bin/prometheus
+  register: prometheus_binary
+
+- name: Download Prometheus
+  ansible.builtin.get_url:
+    url: "{{ prometheus_download_url }}"
+    dest: /tmp/prometheus.tar.gz
+    mode: "0644"
+  when: not prometheus_binary.stat.exists
+
+- name: Extract Prometheus
+  ansible.builtin.unarchive:
+    src: /tmp/prometheus.tar.gz
+    dest: /tmp
+    remote_src: true
+  when: not prometheus_binary.stat.exists
+
+- name: Install Prometheus binaries
+  ansible.builtin.copy:
+    src: "/tmp/prometheus-{{ prometheus_version }}.linux-amd64/{{ item }}"
+    dest: /usr/local/bin/
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - prometheus
+    - promtool
+  when: not prometheus_binary.stat.exists
+
+# Loki Installation
+- name: Check if Loki is installed
+  ansible.builtin.stat:
+    path: /usr/local/bin/loki
+  register: loki_binary
+
+- name: Download Loki
+  ansible.builtin.get_url:
+    url: "{{ loki_download_url }}"
+    dest: /tmp/loki.zip
+    mode: "0644"
+  when: not loki_binary.stat.exists
+
+- name: Extract Loki
+  ansible.builtin.unarchive:
+    src: /tmp/loki.zip
+    dest: /usr/local/bin
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+  when: not loki_binary.stat.exists
+
+- name: Rename Loki binary
+  ansible.builtin.command:
+    cmd: mv /usr/local/bin/loki-linux-amd64 /usr/local/bin/loki
+    creates: /usr/local/bin/loki
+  when: not loki_binary.stat.exists
+
+# Grafana Installation
+- name: Add Grafana repository
+  ansible.builtin.yum_repository:
+    name: grafana
+    description: Grafana Repository
+    baseurl: https://rpm.grafana.com
+    gpgcheck: true
+    gpgkey: https://rpm.grafana.com/gpg.key
+    enabled: true
+
+- name: Install Grafana (latest from repo)
+  ansible.builtin.dnf:
+    name: grafana
+    state: latest
+
+# Cleanup
+- name: Clean up downloaded archives
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /tmp/prometheus.tar.gz
+    - /tmp/loki.zip
+    - "/tmp/prometheus-{{ prometheus_version }}.linux-amd64"

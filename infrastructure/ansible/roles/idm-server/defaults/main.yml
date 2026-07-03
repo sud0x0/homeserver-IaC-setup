@@ -1,0 +1,97 @@
+---
+# =============================================================================
+# IdM Server Role Defaults
+# =============================================================================
+
+# FreeIPA Installation (uses variables from network.yml)
+idm_server_hostname: "{{ idm_server }}"
+# idm_server_ip comes from network.yml
+idm_realm: "{{ realm }}"
+idm_domain: "{{ domain }}"
+
+# Passwords (override in vault)
+idm_admin_password: "{{ vault_idm_admin_password }}"
+idm_dm_password: "{{ vault_idm_dm_password }}"
+
+# DNS Configuration (uses dns_forwarders from network.yml)
+idm_setup_dns: true
+idm_dns_forwarders: "{{ dns_forwarders | default(['1.1.1.1', '8.8.8.8']) }}"
+idm_no_dnssec_validation: true
+# Reverse zone derived from IdM IP (e.g., 10.10.30.x → 30.10.10.in-addr.arpa.)
+idm_reverse_zone: "{{ idm_server_ip.split('.')[2] }}.{{ idm_server_ip.split('.')[1] }}.{{ idm_server_ip.split('.')[0] }}.in-addr.arpa."
+idm_allow_zone_overlap: true
+
+# CA Configuration (CA is set up by default in FreeIPA)
+# idm_setup_ca is not needed - CA is always enabled
+idm_setup_kra: false
+
+# NTP (uses ntp_servers from network.yml)
+idm_ntp: true
+idm_ntp_server: "{{ ntp_servers[0] | default('pool.ntp.org') }}"
+
+# Enrollment Account (for enrolling clients without using admin password)
+idm_enroller_account: enroller
+idm_enroller_password: "{{ vault_idm_enroller_password }}"
+
+# Infrastructure DNS Records (created during IdM setup)
+# These are the infrastructure hosts that need DNS A records
+# Format: { hostname: short_name, fqdn: full_name, ip: ip_address }
+idm_infrastructure_dns_records:
+  - hostname: idm
+    fqdn: "{{ idm_server }}"
+    ip: "{{ idm_server_ip }}"
+  - hostname: vault
+    fqdn: "vault.{{ domain }}"
+    ip: "{{ vault_server_ip | default('') }}"
+  - hostname: mon
+    fqdn: "{{ monitoring_server }}"
+    ip: "{{ monitoring_server_ip }}"
+  - hostname: db
+    fqdn: "db.{{ domain }}"
+    ip: "{{ db_server_ip | default('') }}"
+
+# HBAC and Sudo
+idm_create_hbac_rules: true
+idm_create_sudo_rules: true
+
+# SELinux
+idm_selinux_booleans:
+  - httpd_can_network_connect
+  - httpd_can_connect_ldap
+
+# Firewall ports
+idm_firewall_services:
+  - freeipa-ldap
+  - freeipa-ldaps
+  - freeipa-replication
+  - dns
+  - ntp
+  - http
+  - https
+  - kerberos
+  - kpasswd
+  - ldap
+  - ldaps
+
+idm_firewall_ports:
+  - 80/tcp
+  - 443/tcp
+  - 389/tcp
+  - 636/tcp
+  - 88/tcp
+  - 88/udp
+  - 464/tcp
+  - 464/udp
+  - 53/tcp
+  - 53/udp
+  - 123/udp
+
+# Bootstrap user to disable after installation
+idm_bootstrap_user: setup
+
+# Packages
+idm_packages:
+  - ipa-server
+  - ipa-server-dns
+  - ipa-server-trust-ad
+  - bind-dyndb-ldap

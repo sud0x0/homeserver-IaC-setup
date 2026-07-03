@@ -1,0 +1,44 @@
+---
+# =============================================================================
+# HashiCorp Vault Configuration
+# =============================================================================
+
+- name: Generate self-signed TLS certificate
+  ansible.builtin.command:
+    cmd: >
+      openssl req -x509 -nodes -days 365
+      -newkey rsa:2048
+      -keyout {{ vault_tls_key_file }}
+      -out {{ vault_tls_cert_file }}
+      -subj "/CN={{ vault_hostname }}/O=Homeserver/C=US"
+      -addext "subjectAltName=DNS:{{ vault_hostname }},IP:{{ ansible_facts['default_ipv4']['address'] }}"
+    creates: "{{ vault_tls_cert_file }}"
+  when: not vault_tls_disable
+
+- name: Set ownership on TLS files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: "{{ vault_user }}"
+    group: "{{ vault_group }}"
+    mode: "0600"
+  loop:
+    - "{{ vault_tls_cert_file }}"
+    - "{{ vault_tls_key_file }}"
+  when: not vault_tls_disable
+
+- name: Create Vault configuration file
+  ansible.builtin.template:
+    src: vault.hcl.j2
+    dest: "{{ vault_config_dir }}/vault.hcl"
+    owner: "{{ vault_user }}"
+    group: "{{ vault_group }}"
+    mode: "0640"
+  notify: restart vault
+
+- name: Create Vault environment file
+  ansible.builtin.template:
+    src: vault.env.j2
+    dest: /etc/vault.d/vault.env
+    owner: "{{ vault_user }}"
+    group: "{{ vault_group }}"
+    mode: "0640"

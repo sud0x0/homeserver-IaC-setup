@@ -1,0 +1,21 @@
+---
+# =============================================================================
+# IdM Server Firewall Configuration
+# =============================================================================
+
+- name: Allow IdM services through firewall
+  ansible.posix.firewalld:
+    service: "{{ item }}"
+    permanent: true
+    state: enabled
+    immediate: true
+  loop: "{{ idm_firewall_services }}"
+  ignore_errors: true
+
+- name: Allow IdM ports through firewall
+  ansible.posix.firewalld:
+    port: "{{ item }}"
+    permanent: true
+    state: enabled
+    immediate: true
+  loop: "{{ idm_firewall_ports }}"
